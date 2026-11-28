@@ -241,8 +241,8 @@ public class Partie {
 
 
         // À voir si on met ça dans Gontrand ou ici
-        arreteSiClamp(gontrand);
-        clamp(gontrand);
+        arreteSiClampXY(gontrand);
+        clampXY(gontrand);
 
         boolean creerPoisson = creerGroupeDePoissons(deltaTemps);
         if (creerPoisson) {
@@ -285,8 +285,9 @@ public class Partie {
                 projectile.update(deltaTemps);
             } else if (projectile instanceof BoiteSardine) {
                 projectile.acceleration = forceElectrique(poissonsEnnemi, projectile.getPosition());
-                System.out.println(projectile.acceleration);
                 projectile.update(deltaTemps);
+                rebondiSiClampY(projectile);
+                clampY(projectile);
             }
         }
 
@@ -306,6 +307,13 @@ public class Partie {
 
     }
 
+    private void rebondiSiClampY(ObjetDuJeu objetDuJeu) {
+        boolean estClampY = Math.clamp(objetDuJeu.position.getY(), 0, MainJavaFX.h - objetDuJeu.getTaille().getY()) != objetDuJeu.position.getY();
+        if (estClampY){
+            objetDuJeu.velocite = new Point2D(objetDuJeu.velocite.getX(), objetDuJeu.velocite.getY() * -1);
+        }
+    }
+
     public void enleverObjetsHorsEcran() {
         double cameraEnX = camera.getPositionCamera().getX();
         for (int i = poissonsEnnemi.size() - 1; i >= 0; i--) {
@@ -323,7 +331,7 @@ public class Partie {
         }
     }
 
-    private void clamp(ObjetDuJeu objetDuJeu) {
+    private void clampXY(ObjetDuJeu objetDuJeu) {
         objetDuJeu.position = new Point2D(Math.clamp(
                 objetDuJeu.position.getX(),
                 camera.getPositionCamera().getX(),
@@ -337,12 +345,21 @@ public class Partie {
         );
     }
 
-    private void arreteSiClamp(ObjetDuJeu objetDuJeu) {
+    private void clampY(ObjetDuJeu objetDuJeu) {
+        objetDuJeu.position = new Point2D(objetDuJeu.position.getX(),
+                Math.clamp(objetDuJeu.position.getY(),
+                0,
+                MainJavaFX.h - objetDuJeu.getTaille().getY()
+        ));
+    }
+
+    private void arreteSiClampXY(ObjetDuJeu objetDuJeu) {
         boolean estClampX = Math.clamp(objetDuJeu.position.getX(), camera.getPositionCamera().getX(), camera.getLargeurNiveau() - gontrand.getTaille().getX()) != gontrand.position.getX();
         boolean estClampY = Math.clamp(objetDuJeu.position.getY(), camera.getPositionCamera().getY(), camera.getLargeurNiveau() - gontrand.getTaille().getY()) != gontrand.position.getY();
 
-        if (estClampX) objetDuJeu.velocite = new Point2D(0, objetDuJeu.velocite.getY());
         if (estClampY) objetDuJeu.velocite = new Point2D(objetDuJeu.velocite.getX(), 0);
+        if (estClampX) objetDuJeu.velocite = new Point2D(0, objetDuJeu.velocite.getY());
+
     }
 
 
@@ -442,7 +459,6 @@ public class Partie {
 
             champElectrique = champElectrique.add(champUnPoisson);
         }
-        System.out.println(champElectrique);
 
         return champElectrique;
     }
