@@ -220,7 +220,7 @@ public class MainJavaFX extends Application {
 
                 context.fillRect(0, 0, w, h);
 
-                if (!partie.partieEstEnPause()) {   //
+                if (!partie.partieEstEnPause()) {
 
                     partie.update(deltaTemps);
 

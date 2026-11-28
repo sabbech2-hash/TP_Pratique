@@ -32,7 +32,7 @@ public class Hippocampe extends Projectile {
             amplitudeSinus = -amplitudeSinus;
         }
 
-        acceleration = new Point2D(0,0);  // obligatoire, encore une fois
+        acceleration = new Point2D(0,0);
 
     }
 

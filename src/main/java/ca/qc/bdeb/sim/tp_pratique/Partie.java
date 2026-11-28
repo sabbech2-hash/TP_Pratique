@@ -42,11 +42,7 @@ public class Partie {
 
 
     public Partie() {
-        //this.gontrand = new Gontrand(new Point2D(0, 200), new Point2D(0, 0), new Point2D(0, 0), new Point2D(102, 90));
-        //this.poissonsEnnemi = new ArrayList<>(numeroDeNiveau);
-        //this.camera = new Camera();
-        //algues = positionAlgues();
-        //couleurFond = Color.hsb(random.nextInt(190, 270), 0.84, 1.00);
+
         jeuTermine = false;
         jeuEstEnPause = false;
         modeDebogage = false;
@@ -66,7 +62,7 @@ public class Partie {
         tempsDepuisDernierGroupePoissons += deltaTemps;
         tempsEntreGroupePoissons = 0.75 + 1 / Math.sqrt(numeroDeNiveau);
 
-        if (tempsDepuisDernierGroupePoissons >= tempsEntreGroupePoissons) {   // c pas le delta temps, parce va toujours etre plus petit ici
+        if (tempsDepuisDernierGroupePoissons >= tempsEntreGroupePoissons) {
             tempsDepuisDernierGroupePoissons = 0;
             return true;
 
@@ -114,7 +110,7 @@ public class Partie {
 
     public void collisionGontrandEtManna() {
         if (gontrand.verifierCollision(manna)) {
-            Gontrand.setVie(gontrand.getVie() + 1);   // faut mettre une limite a 4 vies sinon ca s eternalise
+            Gontrand.setVie(gontrand.getVie() + 1);
             mannaEstUtilise = true;
         }
 

@@ -16,7 +16,7 @@ public class Baril extends ObjetDuJeu {
         taille = new Point2D(70, 83);
         position = new Point2D(rand.nextDouble(0.20 * largeurNiveau, 0.8 *largeurNiveau), 100);
         velocite = new Point2D(0,0); // banale en premiere vue, mais sinon ca fait une exception
-        acceleration = new Point2D(0,0);   // banale en premiere vue, mais sinon ca fait une exception
+        acceleration = new Point2D(0,0);
     }
 
     @Override

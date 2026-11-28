@@ -8,7 +8,7 @@ import javafx.scene.paint.Color;
 
 public class Gontrand extends ObjetDuJeu {
 
-    private static int vie;   // nombre de vie de Gontrand n'est pas attribut de classe
+    private static int vie;
     private double tempsInvincible;
     private double tempsDepuisCollision;
 
