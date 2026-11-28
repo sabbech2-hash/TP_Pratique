@@ -71,9 +71,13 @@ public class Gontrand extends ObjetDuJeu {
         }
 
         else {
-               image = new Image("gontrand.png");
-            }
 
+            if (!estDroite) {
+                image = new Image("gontrand.png");
+            } else {
+                image = new Image("gontrand-avant.png");
+            }
+        }
 
         super.updatePhysique(deltaTemps);
 

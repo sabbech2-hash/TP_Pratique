@@ -20,12 +20,17 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+
+import javax.sound.sampled.AudioInputStream;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
 import java.util.Random;
 
 public class MainJavaFX extends Application {
 
     private Stage stage;
     Random random = new Random();
+    private Clip musique;
 
     public void gererTouche (Partie partie) {
 
@@ -187,6 +192,8 @@ public class MainJavaFX extends Application {
 
     private Scene sceneJeu() {
 
+        jouerMusique();
+
         Partie partie = new Partie();
 
         Pane root = new Pane();
@@ -245,6 +252,27 @@ public class MainJavaFX extends Application {
         timer.start();
 
         return scene;
+    }
+
+    public void jouerMusique() {
+        {
+            try {
+
+                AudioInputStream audio =
+                        AudioSystem.getAudioInputStream(
+                                getClass().getResource("/musique.wav")
+                        );
+
+                musique = AudioSystem.getClip();
+
+                musique.open(audio);
+
+                musique.loop(Clip.LOOP_CONTINUOUSLY);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public static final int h = 520;

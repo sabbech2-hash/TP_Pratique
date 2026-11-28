@@ -189,9 +189,9 @@ public class Partie {
 
         for (ObjetDuJeu o: objetsDuJeu) {
             if (o instanceof Projectile) {
-                System.out.println("projectiles");
+
             } else {
-                System.out.println("autres");
+
             }
 
         }
