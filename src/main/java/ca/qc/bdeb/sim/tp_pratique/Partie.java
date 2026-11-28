@@ -51,6 +51,7 @@ public class Partie {
         debugChampElectrique = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
+        tempsDepuisDernierTir = 0.25;
         gontrand = new Gontrand(new Point2D(0, 200), new Point2D(0, 0), new Point2D(0, 0), new Point2D(102, 90));
         nouveauNiveau();
 
@@ -134,9 +135,9 @@ public class Partie {
             context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2 - 100, (MainJavaFX.h) / 2);
         }
 
-
-        gontrand.draw(context, camera);
-
+        if (tempsDepuisDernierTir < 0.25) {
+            gontrand.image = new Image("Poisson orange surpris à bouche ouverte.png");
+        }
 
         for (int i = 0; i < poissonsEnnemi.size(); i++) {
             poissonsEnnemi.get(i).draw(context, camera);
@@ -260,12 +261,12 @@ public class Partie {
             mannaEstUtilise = false;
         }
 
-        if (Input.isKeyPressed(KeyCode.SPACE) && tempsDepuisDernierTir >= 0.5) {    // ajuster en fonction de Input, jsp pas trop comment, alors on test pour voir mtn
+        if (Input.isKeyPressed(KeyCode.SPACE) && tempsDepuisDernierTir >= 0.5) {
 
             tempsDepuisDernierTir = 0;
 
             if (numeroProjectileGontrand == 0) {
-                projectiles.add(new EtoileDeMer(gontrand.getCentre()));  // a changer 100%%%%%%%%%%
+                projectiles.add(new EtoileDeMer(gontrand.getCentre()));
             } else if (numeroProjectileGontrand == 1) {
                 int i = 0;
                 while (i < 3) {
@@ -276,6 +277,7 @@ public class Partie {
                 projectiles.add(new BoiteSardine(gontrand.getCentre()));
             }
         }
+
 
         for (Projectile projectile : projectiles) {
             if (projectile instanceof EtoileDeMer || projectile instanceof Hippocampe) {
