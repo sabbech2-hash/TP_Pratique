@@ -1,6 +1,10 @@
 package ca.qc.bdeb.sim.tp_pratique;
 
 import javafx.geometry.Point2D;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
+
+import java.awt.*;
 
 public class Camera {
     private Point2D positionCamera;
@@ -29,6 +33,13 @@ public class Camera {
         // et ne peut jamais dépasser la fin du niveau (8*w)
         positionCamera = new Point2D(Math.max(limiteMin, Math.min(positionCamera.getX(), largeurNiveau - MainJavaFX.w)), positionCamera.getY());
 
+    }
+
+    public void afficherLigneCamera (GraphicsContext context) {
+
+        context.setStroke(Color.RED);
+        context.setLineWidth(4);
+        context.strokeLine(MainJavaFX.w * 0.2, 0, MainJavaFX.w * 0.2, MainJavaFX.h);
     }
 
     public double getLargeurNiveau() {

@@ -532,6 +532,9 @@ public class Partie {
         manna.dessinerRectangleDeCollision(context, camera);
         baril.dessinerRectangleDeCollision(context, camera);
 
+        // afficher la ligne rouge de la caméra
+
+        camera.afficherLigneCamera(context);
 
         }
 

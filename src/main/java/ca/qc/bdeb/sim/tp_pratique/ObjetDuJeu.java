@@ -56,6 +56,7 @@ public class ObjetDuJeu {
         Point2D positionEcran = camera.coordoEcran(position);
 
         context.setStroke(Color.YELLOW);
+        context.setLineWidth(3);
         context.strokeRect(positionEcran.getX(), positionEcran.getY(), taille.getX(), taille.getY());
 
     }
