@@ -35,6 +35,11 @@ public class BoiteSardine extends Projectile {
     public boolean verifierCollision(ObjetDuJeu autre) {
         return super.verifierCollision(autre);
     }
+
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context, camera);
+    }
 }
 
 

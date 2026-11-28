@@ -43,6 +43,11 @@ public class Baril extends ObjetDuJeu {
         return super.verifierCollision(autre);
     }
 
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context, camera);
+    }
+
     public void barilUtilise () {
         image = new Image("baril-ouvert.png");
     }

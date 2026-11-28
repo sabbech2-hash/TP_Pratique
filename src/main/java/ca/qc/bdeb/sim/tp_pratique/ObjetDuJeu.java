@@ -3,6 +3,7 @@ package ca.qc.bdeb.sim.tp_pratique;
 import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public class ObjetDuJeu {
 
@@ -48,6 +49,15 @@ public class ObjetDuJeu {
         }
 
        return estEnCollison;
+    }
+
+    public void dessinerRectangleDeCollision (GraphicsContext context, Camera camera) {
+
+        Point2D positionEcran = camera.coordoEcran(position);
+
+        context.setStroke(Color.YELLOW);
+        context.strokeRect(positionEcran.getX(), positionEcran.getY(), taille.getX(), taille.getY());
+
     }
 
     public Image getImage() {

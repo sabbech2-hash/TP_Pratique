@@ -61,4 +61,9 @@ public class Hippocampe extends Projectile {
     public void draw(GraphicsContext context, Camera camera) {
         super.draw(context, camera);
     }
+
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context, camera);
+    }
 }

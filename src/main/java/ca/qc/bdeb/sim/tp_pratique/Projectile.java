@@ -1,5 +1,7 @@
 package ca.qc.bdeb.sim.tp_pratique;
 
+import javafx.scene.canvas.GraphicsContext;
+
 public abstract class Projectile extends ObjetDuJeu {
 
 
@@ -13,4 +15,8 @@ public abstract class Projectile extends ObjetDuJeu {
         return super.verifierCollision(autre);
     }
 
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context, camera);
+    }
 }

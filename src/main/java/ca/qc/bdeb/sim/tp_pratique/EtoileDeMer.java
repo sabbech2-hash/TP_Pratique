@@ -36,4 +36,9 @@ public class EtoileDeMer extends Projectile {
     public void update(double deltaTemps) {
         super.update(deltaTemps);
     }
+
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context, camera);
+    }
 }

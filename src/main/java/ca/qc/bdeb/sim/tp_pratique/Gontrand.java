@@ -119,6 +119,11 @@ public class Gontrand extends ObjetDuJeu {
     }
 
 
+    @Override
+    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
+        super.dessinerRectangleDeCollision(context,camera);
+    }
+
     public boolean estInvincible() {
         return tempsInvincible > 0;
     }
@@ -143,10 +148,6 @@ public class Gontrand extends ObjetDuJeu {
 
     }
 
-    public Image getImage() {
-        return image;
-    }
-
     public  Point2D getCentre () {
         return new Point2D(position.getX() + taille.getX()/2, position.getY() + taille.getY()/2);
     }
@@ -154,4 +155,6 @@ public class Gontrand extends ObjetDuJeu {
     public double getPositionX () {
         return position.getX();
     }
+
+
 }

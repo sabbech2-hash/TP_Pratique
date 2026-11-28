@@ -21,7 +21,6 @@ public class Partie {
     private boolean debugChampElectrique;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
-    private ArrayList<ObjetDuJeu> objetsDuJeu;
     public static Gontrand gontrand;
     private ArrayList<PoissonEnnemi> poissonsEnnemi;
     private ArrayList<Projectile> projectiles;
@@ -30,7 +29,7 @@ public class Partie {
     private int numeroProjectileGontrand;
     private Baril baril;
     private Camera camera;
-    private int numeroDeNiveau;  // a changer, c est pas 1, juste pour tester (on le fait pas dans scene de Jeu, car sceneJeu est appeler une seule fois
+    private int numeroDeNiveau;
     private static double tempsDepuisDebutNiveau;
     private static double tempsDepuisMortGontrand;
     private double tempsEntreGroupePoissons;
@@ -126,7 +125,10 @@ public class Partie {
 
         // ESSENTIEL: vu que c un pane root, on dessine dans le bon ordre, pas hasard
 
-        if (tempsDepuisDebutNiveau < 4) {
+
+        // on rajoute la condition pour la pause pour ne pas avoir un double affichage de texte
+
+        if (!jeuEstEnPause && tempsDepuisDebutNiveau < 4) {
             context.setFont(Font.font("Purisa", 50));
             context.setFill(Color.BLACK);
             context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2 - 100, (MainJavaFX.h) / 2);
@@ -146,7 +148,7 @@ public class Partie {
             projectile.draw(context, camera);
         }
 
-        if (jeuTermine && tempsDepuisMortGontrand < 3) {
+        if (jeuTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
             context.setFont(Font.font("BOLD", 50));
             context.setFill(Color.DARKRED);
@@ -154,6 +156,10 @@ public class Partie {
         }
 
         if (jeuEstEnPause) {
+
+            context.setFill(Color.rgb(0,0,0,0.4));
+            context.fillRect(0,0, MainJavaFX.w , MainJavaFX.h);
+
             context.setFill(Color.BLACK);
             context.setFont(Font.font("BOLD", 50));
             context.fillText("PAUSE", MainJavaFX.w / 2 - 50, (MainJavaFX.h) / 2);
@@ -187,14 +193,6 @@ public class Partie {
 
     public void update(double deltaTemps) {
 
-        for (ObjetDuJeu o: objetsDuJeu) {
-            if (o instanceof Projectile) {
-
-            } else {
-
-            }
-
-        }
 
         if (jeuTermine) {
             tempsDepuisMortGontrand += deltaTemps;
@@ -238,7 +236,6 @@ public class Partie {
         } else {
             collisionGontrandEtManna();
         }
-
 
         // À voir si on met ça dans Gontrand ou ici
         arreteSiClampXY(gontrand);
@@ -375,10 +372,6 @@ public class Partie {
         projectiles = new ArrayList<>();
         manna = new Manna();
         baril = new Baril();
-        objetsDuJeu = new ArrayList<>();
-        objetsDuJeu.addAll(projectiles);
-        objetsDuJeu.addAll(algues);
-        objetsDuJeu.addAll(poissonsEnnemi);
 
     }
 
@@ -515,13 +508,32 @@ public class Partie {
     }
 
     public void dessinerDebogage(GraphicsContext context) {
+
+
+        // afficher les statistiques par rapport au jeu
         context.setFill(Color.WHITE);
         context.setFont(Font.font("Arial", 12));
         context.fillText("NB Poissons: " + poissonsEnnemi.size(), 10, 60);
         context.fillText("NB Projectiles: " + projectiles.size(), 10, 75);
         context.fillText("Position Gontrand: " + ((gontrand.getPositionX() / (MainJavaFX.w * 8)) * 100) + "%", 10, 90);
 
-    }
+        // afficher les rectangles de collisions des objets du jeu
+
+        gontrand.dessinerRectangleDeCollision(context, camera);
+
+        for (PoissonEnnemi poisson : poissonsEnnemi) {
+            poisson.dessinerRectangleDeCollision(context, camera);
+        }
+
+        for (Projectile projectile : projectiles) {
+            projectile.dessinerRectangleDeCollision(context, camera);
+        }
+
+        manna.dessinerRectangleDeCollision(context, camera);
+        baril.dessinerRectangleDeCollision(context, camera);
+
+
+        }
 
     public static double getTempsDepuisDebutNiveau() {
         return tempsDepuisDebutNiveau;
