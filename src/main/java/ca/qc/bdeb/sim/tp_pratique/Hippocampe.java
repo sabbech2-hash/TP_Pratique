@@ -11,28 +11,25 @@ public class Hippocampe extends Projectile {
     Random rand = new Random();
     boolean estPositif = rand.nextBoolean();  // jsp si on peux mettre en variable de classe
 
-    double amplitudeSinus = rand.nextDouble(30,60);
-    double tempsOscillation = rand.nextDouble(1,3);
+    double amplitudeSinus = rand.nextDouble(30, 60);
+    double tempsOscillation = rand.nextDouble(1, 3);
 
-    private Point2D centreGontrand1;
+    private final Point2D centreGontrand1;
 
     private double tempsDepuisCreationProjectile = 0;
 
     public Hippocampe(Point2D centreGontrand) {
-
         centreGontrand1 = centreGontrand;
-
         image = new Image("hippocampe.png");
         taille = new Point2D(20, 36);
         velocite = new Point2D(500, 0);
-        position = new Point2D(centreGontrand1.getX(), centreGontrand1.getY());
-
+        position = new Point2D(centreGontrand.getX() + taille.getX() / 2, centreGontrand.getY() - taille.getY() / 2);
 
         if (!estPositif) {
             amplitudeSinus = -amplitudeSinus;
         }
 
-        acceleration = new Point2D(0,0);
+        acceleration = new Point2D(0, 0);
 
     }
 
@@ -44,26 +41,7 @@ public class Hippocampe extends Projectile {
         super.update(deltaTemps);
 
         // peut stocker gros calcul dans variable positionY
-        position = new Point2D(position.getX(),amplitudeSinus * Math.sin((2*Math.PI*tempsDepuisCreationProjectile)/ (tempsOscillation)) + centreGontrand1.getY() );
+        position = new Point2D(position.getX(), amplitudeSinus * Math.sin((2 * Math.PI * tempsDepuisCreationProjectile) / (tempsOscillation)) + centreGontrand1.getY());
     }
 
-    @Override
-    protected void updatePhysique(double deltaTemps) {
-        super.updatePhysique(deltaTemps);
-    }
-
-    @Override
-    public boolean verifierCollision(ObjetDuJeu autre) {
-        return super.verifierCollision(autre);
-    }
-
-    @Override
-    public void draw(GraphicsContext context, Camera camera) {
-        super.draw(context, camera);
-    }
-
-    @Override
-    public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
-        super.dessinerRectangleDeCollision(context, camera);
-    }
 }

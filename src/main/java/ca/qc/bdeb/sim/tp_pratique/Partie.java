@@ -91,13 +91,13 @@ public class Partie {
             poissonEnnemi.draw(context, camera);
         }
 
-        for (Projectile projectile : projectiles) {
-            projectile.draw(context, camera);
-        }
-
         // Dessine Gontrand après les autres objets afin qu'il apparaisse par-dessus eux.
         gontrand.draw(context, camera);
         Gontrand.drawBarreDeVie(context);
+
+        for (Projectile projectile : projectiles) {
+            projectile.draw(context, camera);
+        }
 
         if (jeuEstTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
