@@ -18,6 +18,7 @@ public class Partie {
     private boolean dEtaitEnfonce;
     private boolean tEtaitEnfonce;
     private boolean fEtaitEnfonce;
+    private boolean pEtaitEnfonce;
     private boolean debugChampElectrique;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
@@ -48,6 +49,7 @@ public class Partie {
         dEtaitEnfonce = false;
         tEtaitEnfonce = false;
         fEtaitEnfonce = false;
+        pEtaitEnfonce = false;
         debugChampElectrique = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
@@ -157,13 +159,7 @@ public class Partie {
         }
 
         if (jeuEstEnPause) {
-
-            context.setFill(Color.rgb(0,0,0,0.4));
-            context.fillRect(0,0, MainJavaFX.w , MainJavaFX.h);
-
-            context.setFill(Color.BLACK);
-            context.setFont(Font.font("BOLD", 50));
-            context.fillText("PAUSE", MainJavaFX.w / 2 - 50, (MainJavaFX.h) / 2);
+            dessinerPause(context);
         }
 
         if (modeDebogage) {
@@ -173,10 +169,18 @@ public class Partie {
         if (debugChampElectrique) {
             debugChampElectrique(context);
         }
-        fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
         gontrand.drawBarreDeVie(context);
 
+    }
+
+    private static void dessinerPause(GraphicsContext context) {
+        context.setFill(Color.rgb(0,0,0,0.4));
+        context.fillRect(0,0, MainJavaFX.w , MainJavaFX.h);
+
+        context.setFill(Color.BLACK);
+        context.setFont(Font.font("BOLD", 50));
+        context.fillText("PAUSE", MainJavaFX.w / 2 - 50, (MainJavaFX.h) / 2);
     }
 
     private void debugChampElectrique(GraphicsContext context) {
@@ -303,6 +307,12 @@ public class Partie {
             debugChampElectrique = !debugChampElectrique;
         }
         fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
+
+        if (Input.isKeyPressed(KeyCode.P) && !pEtaitEnfonce) {
+            jeuEstEnPause = !jeuEstEnPause;
+        }
+        pEtaitEnfonce = Input.isKeyPressed(KeyCode.P);
+        System.out.println(pEtaitEnfonce);
 
     }
 
