@@ -17,13 +17,11 @@ public class PoissonEnnemi extends ObjetDuJeu {
             new Image("poisson5.png"),
     };
 
-
-
     public PoissonEnnemi(int niveau, Camera camera) {
 
         double positionYInitiale = random.nextDouble(0.2 * MainJavaFX.h, 0.8 * MainJavaFX.h);
 
-        position = new Point2D(MainJavaFX.w + camera.getPositionCamera().getX(), positionYInitiale);// techniquement pas besoin de this.
+        position = new Point2D(MainJavaFX.w + camera.getPositionCamera().getX(), positionYInitiale);
 
         double velociteXInitiale = -(100 * Math.pow(niveau, 0.33) + 200);
         double velociteYInitiale = random.nextDouble(-100,100);
@@ -36,6 +34,9 @@ public class PoissonEnnemi extends ObjetDuJeu {
 
         this.image = imagesPoissons[random.nextInt(imagesPoissons.length)];
 
+    }
+
+    public PoissonEnnemi() {
     }
 
     @Override

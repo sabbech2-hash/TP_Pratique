@@ -22,11 +22,6 @@ public class EtoileDeMer extends Projectile {
     }
 
     @Override
-    public void draw(GraphicsContext context, Camera camera) {
-        super.draw(context, camera);
-    }
-
-    @Override
     public boolean verifierCollision(ObjetDuJeu autre) {
         return super.verifierCollision(autre);
     }

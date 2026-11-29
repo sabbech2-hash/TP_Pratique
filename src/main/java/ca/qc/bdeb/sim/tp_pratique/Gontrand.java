@@ -12,6 +12,11 @@ public class Gontrand extends ObjetDuJeu {
     private double tempsInvincible;
     private double tempsDepuisCollision;
 
+    // cela permet d'éviter de recharger les images à chaque fois, pratique pour la mémoire
+    private Image gontrandImmobile = new Image("gontrand.png");
+    private Image gontrandAvance = new Image("gontrand-avant.png");
+    private Image gontrandBlesse = new Image("gontrand-outch.png");
+
     public Gontrand(Point2D position, Point2D velocite, Point2D acceleration, Point2D taille) {
         this.position = position;
         this.velocite = velocite;
@@ -40,10 +45,10 @@ public class Gontrand extends ObjetDuJeu {
 
         if (estStableEnX && velocite.getX() > 1) {
             acceleration = new Point2D(-400, acceleration.getY());
-        } else if  (estStableEnX && velocite.getX() < -1) {
-            acceleration = new Point2D(400, acceleration.getY());  // c ca qui fait en sorte que ca tweak
-        } else if(estStableEnX) {
-            acceleration = new Point2D(0, acceleration.getY());
+        } else if (estStableEnX && velocite.getX() < -1) {
+            acceleration = new Point2D(400, acceleration.getY());
+        } else if (estStableEnX) {
+            acceleration = new Point2D(0, acceleration.getY());  // permet à Gontrand d'arrêter le déplacement infinitésimale
             velocite = new Point2D(0, velocite.getY());
         }
 
@@ -57,25 +62,25 @@ public class Gontrand extends ObjetDuJeu {
             velocite = new Point2D(velocite.getX(), 0);
         }
 
+
+        // on rentre dans la boucle seulement si Gontrand a été touché
         if (tempsInvincible > 0) {
             tempsInvincible -= deltaTemps;
 
             if ((tempsDepuisCollision % 0.5) < 0.25) {
-                image = new Image("gontrand-outch.png");
+                image = gontrandBlesse;
             } else {
                 image = null;
             }
 
             tempsDepuisCollision += deltaTemps;
 
-        }
-
-        else {
+        } else {
 
             if (!estDroite) {
-                image = new Image("gontrand.png");
+                image = gontrandImmobile;
             } else {
-                image = new Image("gontrand-avant.png");
+                image = gontrandAvance;
             }
         }
 
@@ -83,10 +88,11 @@ public class Gontrand extends ObjetDuJeu {
 
     }
 
-    protected double mouvementBidirectionnel(boolean inverse, boolean normal) {
-        if (normal) {
+    protected double mouvementBidirectionnel(boolean deplacementSensNegatif, boolean deplacementSensPositif) {
+
+        if (deplacementSensPositif) {
             return 1000;
-        } else if (inverse) {
+        } else if (deplacementSensNegatif) {
             return -1000;
         } else {
             return 0;
@@ -104,6 +110,7 @@ public class Gontrand extends ObjetDuJeu {
 
 
     public static void drawBarreDeVie(GraphicsContext context) {
+
         context.setStroke(Color.WHITE);
         context.strokeRect(10,10,150,35);
         context.setFill(Color.WHITE);
@@ -131,8 +138,15 @@ public class Gontrand extends ObjetDuJeu {
     public void perdreVie() {
        vie--;
 
-       image = new  Image("gontrand-outch.png");
+       image = gontrandBlesse;
        tempsInvincible = 2;
+    }
+
+    public void perdreDeuxVies() {
+        vie -= 2;
+
+        image = new  Image("gontrand-outch.png");
+        tempsInvincible = 2;
     }
 
     public int getVie() {
@@ -140,12 +154,8 @@ public class Gontrand extends ObjetDuJeu {
     }
 
     public static void setVie(int vie) {
-        if (vie < 4) {
-            Gontrand.vie = vie;
-        } else {
-            Gontrand.vie = 4;
-        }
 
+        Gontrand.vie = Math.min(vie, 4);
     }
 
     public  Point2D getCentre () {

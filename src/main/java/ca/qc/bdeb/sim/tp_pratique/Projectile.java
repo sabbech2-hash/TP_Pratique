@@ -19,4 +19,5 @@ public abstract class Projectile extends ObjetDuJeu {
     public void dessinerRectangleDeCollision(GraphicsContext context, Camera camera) {
         super.dessinerRectangleDeCollision(context, camera);
     }
+
 }

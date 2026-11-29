@@ -6,14 +6,14 @@ import javafx.scene.image.Image;
 
 import java.util.Random;
 
-public class PoissonOr extends ObjetDuJeu {
+public class PoissonOr extends PoissonEnnemi {
     Random rand = new Random();
 
-    PoissonOr() {
+    public PoissonOr() {
         image = new Image("poissonOr.png");
         position = new Point2D(rand.nextDouble(0, MainJavaFX.w * 8),rand.nextDouble(0, MainJavaFX.h));
         taille = new Point2D(100,100);
-        acceleration = new Point2D(0,0);
+        acceleration = new Point2D(-100,0);
         velocite = new Point2D(0,0);
     }
 
@@ -32,10 +32,5 @@ public class PoissonOr extends ObjetDuJeu {
     @Override
     public void draw(GraphicsContext context, Camera camera) {
         super.draw(context, camera);
-    }
-
-    @Override
-    protected void updatePhysique(double deltaTemps) {
-        super.updatePhysique(deltaTemps);
     }
 }
