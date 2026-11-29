@@ -15,9 +15,9 @@ public class Partie {
     private boolean jeuEstTermine;
     private boolean jeuEstEnPause;
     private boolean estEnModeDebogage;
-    private boolean dEtaitEnfonce;
-    private boolean tEtaitEnfonce;
-    private boolean fEtaitEnfonce;
+    private boolean toucheDEtaitEnfonce;
+    private boolean toucheTEtaitEnfonce;
+    private boolean toucheFEtaitEnfonce;
     private boolean champElectriqueEstActif;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
@@ -36,7 +36,7 @@ public class Partie {
     private int numeroDeNiveau;
     private static double tempsDepuisDebutNiveau;
     private static double tempsDepuisMortGontrand;
-    private double tempsDepuisDernierGroupePoissons;
+    private double tempsDepuisDernierGroupeDePoissons;
     private double tempsDepuisDernierTir;  // different de creation du projectile
     private static Color couleurFond;
     private ArrayList<Algue> algues;
@@ -48,9 +48,9 @@ public class Partie {
         jeuEstTermine = false;
         jeuEstEnPause = false;
         estEnModeDebogage = false;
-        dEtaitEnfonce = false;
-        tEtaitEnfonce = false;
-        fEtaitEnfonce = false;
+        toucheDEtaitEnfonce = false;
+        toucheTEtaitEnfonce = false;
+        toucheFEtaitEnfonce = false;
         champElectriqueEstActif = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
@@ -118,7 +118,7 @@ public class Partie {
         if (champElectriqueEstActif) {
             afficherDebugChampElectrique(context);
         }
-        fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
+        toucheFEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
         Gontrand.drawBarreDeVie(context);
 
@@ -231,10 +231,10 @@ public class Partie {
         verifierEtatDePartie();
         modeDebogage();
 
-        if (Input.isKeyPressed(KeyCode.F) && !fEtaitEnfonce) {
+        if (Input.isKeyPressed(KeyCode.F) && !toucheFEtaitEnfonce) {
             champElectriqueEstActif = !champElectriqueEstActif;
         }
-        fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
+        toucheFEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
     }
 
@@ -242,11 +242,11 @@ public class Partie {
 
         double tempsEntreGroupePoissons;
 
-        tempsDepuisDernierGroupePoissons += deltaTemps;
+        tempsDepuisDernierGroupeDePoissons += deltaTemps;
         tempsEntreGroupePoissons = 0.75 + 1 / Math.sqrt(numeroDeNiveau);
 
-        if (tempsDepuisDernierGroupePoissons >= tempsEntreGroupePoissons) {
-            tempsDepuisDernierGroupePoissons = 0;
+        if (tempsDepuisDernierGroupeDePoissons >= tempsEntreGroupePoissons) {
+            tempsDepuisDernierGroupeDePoissons = 0;
             return true;
 
         }
@@ -458,6 +458,7 @@ public class Partie {
     public Point2D calculerForceElectrique(ArrayList<PoissonEnnemi> poissons, Point2D point) {
         double qSardine = 900; //Car la charge d'une boite de sardine est toujours de 900
 
+
         return calculerChampElectrique(poissons, point).multiply(qSardine);   // c'est la forceE
     }
 
@@ -478,10 +479,10 @@ public class Partie {
 
         //Sauter un niveau
 
-        if (Input.isKeyPressed(KeyCode.T) && !tEtaitEnfonce) {
+        if (Input.isKeyPressed(KeyCode.T) && !toucheTEtaitEnfonce) {
             nouveauNiveau();
         }
-        tEtaitEnfonce = Input.isKeyPressed(KeyCode.T);
+        toucheTEtaitEnfonce = Input.isKeyPressed(KeyCode.T);
 
         //Redonner un maximum de vies à Gontrand
 
@@ -507,11 +508,11 @@ public class Partie {
             numeroProjectileDeGontrand = 0;
         }
 
-        if (Input.isKeyPressed(KeyCode.D) && !dEtaitEnfonce) {
+        if (Input.isKeyPressed(KeyCode.D) && !toucheDEtaitEnfonce) {
             estEnModeDebogage = !estEnModeDebogage;
 
         }
-        dEtaitEnfonce = Input.isKeyPressed(KeyCode.D);
+        toucheDEtaitEnfonce = Input.isKeyPressed(KeyCode.D);
 
     }
 
