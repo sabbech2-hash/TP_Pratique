@@ -12,27 +12,30 @@ import java.util.Random;
 public class Partie {
 
 
-    private boolean jeuTermine;
+    private boolean jeuEstTermine;
     private boolean jeuEstEnPause;
-    private boolean modeDebogage;
+    private boolean estEnModeDebogage;
     private boolean dEtaitEnfonce;
     private boolean tEtaitEnfonce;
     private boolean fEtaitEnfonce;
-    private boolean debugChampElectrique;
+    private boolean champElectriqueEstActive;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
+
+    // Gontrand est static, car on a besoin d'y accéder dans la classe caméra notamment
     public static Gontrand gontrand;
+
     private ArrayList<PoissonEnnemi> poissonsEnnemi;
+    private PoissonOr poissonOr;
     private ArrayList<Projectile> projectiles;
     private Manna manna;
     private static Image imageProjectileActuel;
-    private int numeroProjectileGontrand;
+    private int numeroProjectileDeGontrand;
     private Baril baril;
     private Camera camera;
     private int numeroDeNiveau;
     private static double tempsDepuisDebutNiveau;
     private static double tempsDepuisMortGontrand;
-    private double tempsEntreGroupePoissons;
     private double tempsDepuisDernierGroupePoissons;
     private double tempsDepuisDernierTir;  // different de creation du projectile
     private static Color couleurFond;
@@ -42,13 +45,13 @@ public class Partie {
 
     public Partie() {
 
-        jeuTermine = false;
+        jeuEstTermine = false;
         jeuEstEnPause = false;
-        modeDebogage = false;
+        estEnModeDebogage = false;
         dEtaitEnfonce = false;
         tEtaitEnfonce = false;
         fEtaitEnfonce = false;
-        debugChampElectrique = false;
+        champElectriqueEstActive = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
         tempsDepuisDernierTir = 0.25;
@@ -57,103 +60,45 @@ public class Partie {
 
     }
 
-    public boolean creerGroupeDePoissons(double deltaTemps) {
 
-        tempsDepuisDernierGroupePoissons += deltaTemps;
-        tempsEntreGroupePoissons = 0.75 + 1 / Math.sqrt(numeroDeNiveau);
-
-        if (tempsDepuisDernierGroupePoissons >= tempsEntreGroupePoissons) {
-            tempsDepuisDernierGroupePoissons = 0;
-            return true;
-
-        }
-        return false;
-    }
-
-    public void collisionGontrandEtPoissonsEnnemis() {
-        for (PoissonEnnemi poisson : poissonsEnnemi) {
-            if (gontrand.verifierCollision(poisson) && !gontrand.estInvincible()) {
-                gontrand.perdreVie();
-
-            }
-        }
-
-    }
-
-    public void collisionAvecPoissonsEnnemis() {
-        for (int i = poissonsEnnemi.size() - 1; i >= 0; i--) {
-            PoissonEnnemi poisson = poissonsEnnemi.get(i);
-            for (Projectile projectile : projectiles) {
-                if (projectile.verifierCollision(poisson)) {
-                    poissonsEnnemi.remove(poisson);  // vu qu'on le remove, il ne fait plus partie du ArrayList qu'on draw constamment = disparait
-                }
-            }
-        }
-
-    }
-
-    public void collisionGontrandAvecBaril() {
-
-
-        int ancienProjectile = numeroProjectileGontrand;
-        if (gontrand.verifierCollision(baril)) {
-
-            barilEstUtilise = true;
-
-            do {
-                numeroProjectileGontrand = random.nextInt(3);
-
-            } while (numeroProjectileGontrand == ancienProjectile);
-            // generate un random projectiles parmi les projectiles que Gontrand n'a pas
-        }
-    }
-
-    public void collisionGontrandEtManna() {
-        if (gontrand.verifierCollision(manna)) {
-            Gontrand.setVie(gontrand.getVie() + 1);
-            mannaEstUtilise = true;
-        }
-
-    }
 
     public void draw(GraphicsContext context) {
 
         dessinerFondEcran(context, algues);
 
-
         baril.draw(context, camera);
         manna.draw(context, camera);
 
-        // ESSENTIEL: vu que c un pane root, on dessine dans le bon ordre, pas hasard
+        // ESSENTIEL: vu que c'est un canva, on dessine dans le bon ordre, pas par hasard
 
 
         // on rajoute la condition pour la pause pour ne pas avoir un double affichage de texte
 
         if (!jeuEstEnPause && tempsDepuisDebutNiveau < 4) {
             context.setFont(Font.font("Purisa", 50));
-            context.setFill(Color.BLACK);
-            context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2 - 100, (MainJavaFX.h) / 2);
+            context.setFill(Color.WHITE);
+            context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2.0 - 100, (MainJavaFX.h) / 2.0);
         }
 
         if (tempsDepuisDernierTir < 0.25) {
-            gontrand.image = new Image("Poisson orange surpris à bouche ouverte.png");
+            gontrand.image = new Image("gontrand-boucheOuverte.png");
         }
 
-        for (int i = 0; i < poissonsEnnemi.size(); i++) {
-            poissonsEnnemi.get(i).draw(context, camera);
+        for (PoissonEnnemi poissonEnnemi : poissonsEnnemi) {
+            poissonEnnemi.draw(context, camera);
         }
-
-        gontrand.draw(context, camera);
 
         for (Projectile projectile : projectiles) {
             projectile.draw(context, camera);
         }
 
-        if (jeuTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
+        gontrand.draw(context, camera);
+
+        if (jeuEstTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
             context.setFont(Font.font("BOLD", 50));
             context.setFill(Color.DARKRED);
-            context.fillText("FIN DE PARTIE", MainJavaFX.w / 2 - 150, (MainJavaFX.h) / 2);
+            context.fillText("FIN DE PARTIE", MainJavaFX.w / 2.0 - 150, (MainJavaFX.h) / 2.0);
         }
 
         if (jeuEstEnPause) {
@@ -163,39 +108,26 @@ public class Partie {
 
             context.setFill(Color.BLACK);
             context.setFont(Font.font("BOLD", 50));
-            context.fillText("PAUSE", MainJavaFX.w / 2 - 50, (MainJavaFX.h) / 2);
+            context.fillText("PAUSE", MainJavaFX.w / 2.0 - 65, (MainJavaFX.h) / 2.0);
         }
 
-        if (modeDebogage) {
-            dessinerDebogage(context);
+        if (estEnModeDebogage) {
+            dessinerDebogageDeToucheD(context);
         }
 
-        if (debugChampElectrique) {
-            debugChampElectrique(context);
+        if (champElectriqueEstActive) {
+            afficherDebugChampElectrique(context);
         }
         fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
-        gontrand.drawBarreDeVie(context);
+        Gontrand.drawBarreDeVie(context);
 
-    }
-
-    private void debugChampElectrique(GraphicsContext context) {
-            for (double x = 0; x < MainJavaFX.w; x += 50) {
-                for (double y = 0; y < MainJavaFX.h; y += 50) {
-                    var positionMonde = new Point2D(x, y);
-                    var positionEcran = positionMonde.add(camera.getPositionCamera());
-                    System.out.println(positionEcran);
-                    // TODO: Seulement faire ça si la position (x, y) est visible dans l'écran
-                    Point2D force = champElectrique(poissonsEnnemi, positionEcran);
-                    UtilitairesDessins.dessinerVecteurForce(positionMonde, force, context);
-                }
-            }
     }
 
     public void update(double deltaTemps) {
 
 
-        if (jeuTermine) {
+        if (jeuEstTermine) {
             tempsDepuisMortGontrand += deltaTemps;
         }
 
@@ -203,7 +135,7 @@ public class Partie {
             return;   // ca arrete pas le temps, c ca la confusion A VOIR
         }
 
-        switch (numeroProjectileGontrand) {
+        switch (numeroProjectileDeGontrand) {
             case 0:
                 imageProjectileActuel = new Image("etoile.png");
                 break;
@@ -221,7 +153,7 @@ public class Partie {
         tempsDepuisDernierTir += deltaTemps;  // juste quand on appuie sur ESPACE
 
         gontrand.update(deltaTemps);
-        camera.update(deltaTemps);
+        camera.update();
 
         baril.update(deltaTemps);
 
@@ -249,8 +181,8 @@ public class Partie {
                 poissonsEnnemi.add(new PoissonEnnemi(numeroDeNiveau, camera));   // on ajoute des poissons avec l initialisation
             }
         }
-        for (int i = 0; i < poissonsEnnemi.size(); i++) {
-            poissonsEnnemi.get(i).update(deltaTemps);
+        for (PoissonEnnemi poissonEnnemi : poissonsEnnemi) {
+            poissonEnnemi.update(deltaTemps);
         }
 
         enleverObjetsHorsEcran();
@@ -265,15 +197,15 @@ public class Partie {
 
             tempsDepuisDernierTir = 0;
 
-            if (numeroProjectileGontrand == 0) {
+            if (numeroProjectileDeGontrand == 0) {
                 projectiles.add(new EtoileDeMer(gontrand.getCentre()));
-            } else if (numeroProjectileGontrand == 1) {
+            } else if (numeroProjectileDeGontrand == 1) {
                 int i = 0;
                 while (i < 3) {
                     i++;
                     projectiles.add(new Hippocampe(gontrand.getCentre()));
                 }
-            } else if (numeroProjectileGontrand == 2) {
+            } else if (numeroProjectileDeGontrand == 2) {
                 projectiles.add(new BoiteSardine(gontrand.getCentre()));
             }
         }
@@ -283,7 +215,7 @@ public class Partie {
             if (projectile instanceof EtoileDeMer || projectile instanceof Hippocampe) {
                 projectile.update(deltaTemps);
             } else if (projectile instanceof BoiteSardine) {
-                projectile.acceleration = forceElectrique(poissonsEnnemi, projectile.getPosition());
+                projectile.acceleration = calculerForceElectrique(poissonsEnnemi, projectile.getPosition());
                 projectile.update(deltaTemps);
                 rebondiSiClampY(projectile);
                 clampY(projectile);
@@ -292,19 +224,91 @@ public class Partie {
 
         manna.update(deltaTemps);
 
-        collisionGontrandEtPoissonsEnnemis();
-        collisionAvecPoissonsEnnemis();
+        collisionGontrandAvecPoisson();
+        collisionProjectileAvecPoisson();
 
 
         verifierEtatDePartie();
         modeDebogage();
 
         if (Input.isKeyPressed(KeyCode.F) && !fEtaitEnfonce) {
-            debugChampElectrique = !debugChampElectrique;
+            champElectriqueEstActive = !champElectriqueEstActive;
         }
         fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
     }
+
+    public boolean creerGroupeDePoissons(double deltaTemps) {
+
+        double tempsEntreGroupePoissons;
+
+        tempsDepuisDernierGroupePoissons += deltaTemps;
+        tempsEntreGroupePoissons = 0.75 + 1 / Math.sqrt(numeroDeNiveau);
+
+        if (tempsDepuisDernierGroupePoissons >= tempsEntreGroupePoissons) {
+            tempsDepuisDernierGroupePoissons = 0;
+            return true;
+
+        }
+        return false;
+
+    }
+
+    public void collisionGontrandAvecPoisson() {
+        for (PoissonEnnemi poisson : poissonsEnnemi) {
+            if (gontrand.verifierCollision(poisson) && !gontrand.estInvincible()) {
+
+                if (poisson instanceof PoissonOr) {
+                    gontrand.perdreDeuxVies();
+
+                } else {
+                    gontrand.perdreVie();
+                }
+            }
+        }
+
+    }
+
+    public void collisionProjectileAvecPoisson() {
+        for (int i = poissonsEnnemi.size() - 1; i >= 0; i--) {
+            PoissonEnnemi poisson = poissonsEnnemi.get(i);
+            for (Projectile projectile : projectiles) {
+                if (projectile.verifierCollision(poisson)) {
+                    poissonsEnnemi.remove(poisson);  // vu qu'on le remove, il ne fait plus partie du ArrayList qu'on draw constamment = disparait
+                }
+            }
+        }
+
+    }
+
+    public void collisionGontrandAvecBaril() {
+
+        int ancienProjectile = numeroProjectileDeGontrand;
+        if (gontrand.verifierCollision(baril)) {
+
+            barilEstUtilise = true;
+
+            do {
+                numeroProjectileDeGontrand = random.nextInt(3);
+
+            } while (numeroProjectileDeGontrand == ancienProjectile);
+            // generate un random projectiles parmi les projectiles que Gontrand n'a pas
+        }
+    }
+
+    public void collisionGontrandEtManna() {
+        if (gontrand.verifierCollision(manna)) {
+            Gontrand.setVie(gontrand.getVie() + 1);
+            mannaEstUtilise = true;
+        }
+
+    }
+
+
+
+
+
+
 
     private void rebondiSiClampY(ObjetDuJeu objetDuJeu) {
         boolean estClampY = Math.clamp(objetDuJeu.position.getY(), 0, MainJavaFX.h - objetDuJeu.getTaille().getY()) != objetDuJeu.position.getY();
@@ -371,6 +375,8 @@ public class Partie {
         algues = positionAlgues();
         couleurFond = Color.hsb(random.nextInt(190, 270), 0.84, 1.00);
         poissonsEnnemi = new ArrayList<>(numeroDeNiveau);
+        poissonOr = new PoissonOr();
+        poissonsEnnemi.add(poissonOr);
         projectiles = new ArrayList<>();
         manna = new Manna();
         baril = new Baril();
@@ -393,7 +399,7 @@ public class Partie {
 
         int position = 0;
 
-        ArrayList<Algue> algues = new ArrayList();
+        ArrayList<Algue> algues = new ArrayList<>();
 
         while (position < MainJavaFX.w * 8) {
             algues.add(new Algue(position, imagesDecor[random.nextInt(imagesDecor.length)]));
@@ -403,21 +409,21 @@ public class Partie {
 
     }
 
-    public boolean changerEtatPause() {
+    public void changerEtatPause() {
         jeuEstEnPause = !jeuEstEnPause;
-        return jeuEstEnPause;
+        
     }
 
-    public boolean partieEstEnPause() {
+    public boolean verifierJeuEstEnPause() {
         return jeuEstEnPause;
     }
 
 
     public boolean verifierEtatDePartie() {
         if (gontrand.getVie() == 0) {
-            jeuTermine = true;
+            jeuEstTermine = true;
         }
-        return jeuTermine;
+        return jeuEstTermine;
     }
 
 
@@ -433,7 +439,7 @@ public class Partie {
 
     }
 
-    public Point2D champElectrique(ArrayList<PoissonEnnemi> poissons, Point2D point) {
+    public Point2D calculerChampElectrique(ArrayList<PoissonEnnemi> poissons, Point2D point) {
 
         Point2D champElectrique = new Point2D(0, 0);
 
@@ -458,15 +464,24 @@ public class Partie {
         return champElectrique;
     }
 
-    public Point2D forceElectrique(ArrayList<PoissonEnnemi> poissons, Point2D point) {
+    public Point2D calculerForceElectrique(ArrayList<PoissonEnnemi> poissons, Point2D point) {
         double qSardine = 900; //Car la charge d'une boite de sardine est toujours de 900
 
-        Point2D forceE = champElectrique(poissons, point).multiply(qSardine);
-
-        return forceE;
+        return calculerChampElectrique(poissons, point).multiply(qSardine);   // c'est la forceE
     }
 
-
+    private void afficherDebugChampElectrique(GraphicsContext context) {
+        for (double x = 0; x < MainJavaFX.w; x += 50) {
+            for (double y = 0; y < MainJavaFX.h; y += 50) {
+                var positionMonde = new Point2D(x, y);
+                var positionEcran = positionMonde.add(camera.getPositionCamera());
+                System.out.println(positionEcran);
+                // TODO: Seulement faire ça si la position (x, y) est visible dans l'écran
+                Point2D force = calculerChampElectrique(poissonsEnnemi, positionEcran);
+                UtilitairesDessins.dessinerVecteurForce(positionMonde, force, context);
+            }
+        }
+    }
 
     public void modeDebogage() {
 
@@ -480,36 +495,36 @@ public class Partie {
         //Redonner un maximum de vies à Gontrand
 
         if (Input.isKeyPressed(KeyCode.R)) {
-            gontrand.setVie(4);
+            Gontrand.setVie(4);
         }
 
         //Donner les sardines comme projectile
 
         if (Input.isKeyPressed(KeyCode.E)) {
-            numeroProjectileGontrand = 2;
+            numeroProjectileDeGontrand = 2;
         }
 
         //Donner les hippocampes comme projectile
 
         if (Input.isKeyPressed(KeyCode.W)) {
-            numeroProjectileGontrand = 1;
+            numeroProjectileDeGontrand = 1;
         }
 
         //Donner l'étoile de mer comme projectile
 
         if (Input.isKeyPressed(KeyCode.Q)) {
-            numeroProjectileGontrand = 0;
+            numeroProjectileDeGontrand = 0;
         }
 
         if (Input.isKeyPressed(KeyCode.D) && !dEtaitEnfonce) {
-            modeDebogage = !modeDebogage;
+            estEnModeDebogage = !estEnModeDebogage;
 
         }
         dEtaitEnfonce = Input.isKeyPressed(KeyCode.D);
 
     }
 
-    public void dessinerDebogage(GraphicsContext context) {
+    public void dessinerDebogageDeToucheD(GraphicsContext context) {
 
 
         // afficher les statistiques par rapport au jeu
@@ -520,7 +535,6 @@ public class Partie {
         context.fillText("Position Gontrand: " + ((gontrand.getPositionX() / (MainJavaFX.w * 8)) * 100) + "%", 10, 90);
 
         // afficher les rectangles de collisions des objets du jeu
-
         gontrand.dessinerRectangleDeCollision(context, camera);
 
         for (PoissonEnnemi poisson : poissonsEnnemi) {
@@ -535,7 +549,6 @@ public class Partie {
         baril.dessinerRectangleDeCollision(context, camera);
 
         // afficher la ligne rouge de la caméra
-
         camera.afficherLigneCamera(context);
 
         }

@@ -5,7 +5,10 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 
-public class ObjetDuJeu {
+public abstract class ObjetDuJeu {
+
+    //c'est le concept de l'héritage qui nous permet de bien modéliser nos objets du jeu
+    //et d'éviter le copie-colle de code redondant
 
     protected Point2D position;
     protected Point2D velocite;
@@ -21,12 +24,15 @@ public class ObjetDuJeu {
 
     protected void updatePhysique (double deltaTemps) {
 
+        // puisque la physique s'applique à tout objet, cette méthode n'a pas besoin d'être changé
+
         velocite = velocite.add(acceleration.multiply(deltaTemps));
         position = position.add(velocite.multiply(deltaTemps));
 
     }
 
     public void draw(GraphicsContext context, Camera camera){
+
         Point2D positionEcran = camera.coordoEcran(position);
 
         // image d'objet du jeu
@@ -40,8 +46,12 @@ public class ObjetDuJeu {
         );
     }
 
+
+    // commune à tous les objets (rectangles), permet donc d'éviter le copie-colle de code
     public boolean verifierCollision(ObjetDuJeu autre) {
+
         boolean estEnCollison;
+
         if (getBas() < autre.getHaut() || getHaut() > autre.getBas() || getDroite() < autre.getGauche() || getGauche() > autre.getDroite()) {
            estEnCollison = false;
         } else {
@@ -59,10 +69,6 @@ public class ObjetDuJeu {
         context.setLineWidth(3);
         context.strokeRect(positionEcran.getX(), positionEcran.getY(), taille.getX(), taille.getY());
 
-    }
-
-    public Image getImage() {
-        return image;
     }
 
     public Point2D getTaille() {

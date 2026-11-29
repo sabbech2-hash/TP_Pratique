@@ -38,11 +38,11 @@ public class MainJavaFX extends Application {
         boolean estEscapeAppuye = Input.isKeyPressed(KeyCode.ESCAPE);
         boolean estPAppuye = Input.isKeyPressed(KeyCode.P);
 
-        if (estEscapeAppuye) {    //mettre en fonction du INPUT
+        if (estEscapeAppuye) {
             Platform.exit();
         }
 
-        if (estPAppuye) {  // mettre en fonction du INPUT
+        if (estPAppuye) {
             partie.changerEtatPause();
         }
     }
@@ -58,11 +58,8 @@ public class MainJavaFX extends Application {
 
         GraphicsContext context = canvas.getGraphicsContext2D();
 
-        // context.setFill(Color.hsb(random.nextInt(190, 270) ,0.84, 1.00));
         context.setFill(Color.web("#2A7FFF"));
         context.fillRect(0, 0, w, h);
-
-        //context.drawImage(new Image("logo.png"), 275,35, 330, 350);
 
         VBox nodesAccueil = new VBox();
         nodesAccueil.setSpacing(10);
@@ -95,8 +92,6 @@ public class MainJavaFX extends Application {
 
         root.getChildren().addAll(canvas, nodesAccueil);
 
-        //root.getChildren().addAll(canvas, optionsAccueil);
-
         return scene;
 
     }
@@ -107,7 +102,7 @@ public class MainJavaFX extends Application {
 
         Scene scene = new Scene(root, w, h);
 
-        Canvas canvas = new Canvas(w, h);   // reste a voir si peut creer un pour tout
+        Canvas canvas = new Canvas(w, h);
 
         GraphicsContext context = canvas.getGraphicsContext2D();
 
@@ -117,7 +112,6 @@ public class MainJavaFX extends Application {
         Text titre = new Text("Gontrand le Flétand");
         titre.setFont(Font.font("Purisa", 50));
 
-       // Random random = new Random();
         Image[] imagesPoissons = {
 
                 new Image("poisson1.png"),
@@ -132,6 +126,7 @@ public class MainJavaFX extends Application {
         imgViewPoissonAleatoire.setFitWidth(150);
         imgViewPoissonAleatoire.setFitHeight(300);
         imgViewPoissonAleatoire.setPreserveRatio(true);
+
         Text[] textesNom = {
                 new Text("Thomas Benoit"),
                 new Text("Bechara Saba")
@@ -153,10 +148,15 @@ public class MainJavaFX extends Application {
         Text texteExplicatif = new Text("Travail remis à Nicolas Hurtubise et Raouf Babari. Graphismes adaptés de https://game-icon.net/ et de " +
                 "https:openclipart.org/. Développé dans le cadre du cours 420-SF3-RE - Développement d'applications dans un " +
                 "environnement graphique, au Collège de Bois-de-Boulogne.");
+
         texteExplicatif.setFont(Font.font("Arial", 15));
         texteExplicatif.setWrappingWidth(800);
 
         var btnRetour = new Button("Retour");
+
+        btnRetour.setOnAction(e -> {
+            stage.setScene(sceneAccueil());
+        });
 
         HBox parPlusNom = new HBox();
         parPlusNom.setAlignment(Pos.CENTER);
@@ -175,9 +175,6 @@ public class MainJavaFX extends Application {
         nodesScenesInfos.getChildren().addAll(titre, imgViewPoissonAleatoire,
                 parPlusNom, etPlusNom, texteExplicatif, btnRetour);
 
-        btnRetour.setOnAction(e -> {
-            stage.setScene(sceneAccueil());
-        });
 
         scene.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) {  // faudrait changer pour que ca soit en fonction de INPUT
@@ -205,8 +202,6 @@ public class MainJavaFX extends Application {
 
         root.getChildren().add(canvas);
 
-
-
         scene.setOnKeyPressed(e -> {
                 Input.setKeyPressed(e.getCode(), true);
                 gererTouche(partie);
@@ -227,7 +222,7 @@ public class MainJavaFX extends Application {
 
                 context.fillRect(0, 0, w, h);
 
-                if (!partie.partieEstEnPause()) {
+                if (!partie.verifierJeuEstEnPause()) {
 
                     partie.update(deltaTemps);
 

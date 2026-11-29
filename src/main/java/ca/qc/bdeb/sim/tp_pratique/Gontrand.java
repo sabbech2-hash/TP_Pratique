@@ -40,10 +40,10 @@ public class Gontrand extends ObjetDuJeu {
 
         if (estStableEnX && velocite.getX() > 1) {
             acceleration = new Point2D(-400, acceleration.getY());
-        } else if  (estStableEnX && velocite.getX() < -1) {
-            acceleration = new Point2D(400, acceleration.getY());  // c ca qui fait en sorte que ca tweak
-        } else if(estStableEnX) {
-            acceleration = new Point2D(0, acceleration.getY());
+        } else if (estStableEnX && velocite.getX() < -1) {
+            acceleration = new Point2D(400, acceleration.getY());
+        } else if (estStableEnX) {
+            acceleration = new Point2D(0, acceleration.getY());  // permet à Gontrand d'arrêter le déplacement infinitésimale
             velocite = new Point2D(0, velocite.getY());
         }
 
@@ -57,6 +57,8 @@ public class Gontrand extends ObjetDuJeu {
             velocite = new Point2D(velocite.getX(), 0);
         }
 
+
+        // on rentre dans la boucle seulement si Gontrand a été touché
         if (tempsInvincible > 0) {
             tempsInvincible -= deltaTemps;
 
@@ -68,9 +70,7 @@ public class Gontrand extends ObjetDuJeu {
 
             tempsDepuisCollision += deltaTemps;
 
-        }
-
-        else {
+        } else {
 
             if (!estDroite) {
                 image = new Image("gontrand.png");
@@ -83,10 +83,11 @@ public class Gontrand extends ObjetDuJeu {
 
     }
 
-    protected double mouvementBidirectionnel(boolean inverse, boolean normal) {
-        if (normal) {
+    protected double mouvementBidirectionnel(boolean deplacementSensNegatif, boolean deplacementSensPositif) {
+
+        if (deplacementSensPositif) {
             return 1000;
-        } else if (inverse) {
+        } else if (deplacementSensNegatif) {
             return -1000;
         } else {
             return 0;
@@ -104,6 +105,7 @@ public class Gontrand extends ObjetDuJeu {
 
 
     public static void drawBarreDeVie(GraphicsContext context) {
+
         context.setStroke(Color.WHITE);
         context.strokeRect(10,10,150,35);
         context.setFill(Color.WHITE);
@@ -135,17 +137,20 @@ public class Gontrand extends ObjetDuJeu {
        tempsInvincible = 2;
     }
 
+    public void perdreDeuxVies() {
+        vie = vie-2;
+
+        image = new  Image("gontrand-outch.png");
+        tempsInvincible = 2;
+    }
+
     public int getVie() {
         return vie;
     }
 
     public static void setVie(int vie) {
-        if (vie < 4) {
-            Gontrand.vie = vie;
-        } else {
-            Gontrand.vie = 4;
-        }
 
+        Gontrand.vie = Math.min(vie, 4);
     }
 
     public  Point2D getCentre () {

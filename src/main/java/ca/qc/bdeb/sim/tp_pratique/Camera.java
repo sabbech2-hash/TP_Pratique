@@ -8,9 +8,9 @@ import java.awt.*;
 
 public class Camera {
     private Point2D positionCamera;
-    private double limiteMax;
-    private double limiteMin;
-    private double largeurNiveau;
+    private final double limiteMax;
+    private final double limiteMin;
+    private final double largeurNiveau;
 
     public Camera(){
         positionCamera = new Point2D(0,0);
@@ -23,7 +23,7 @@ public class Camera {
         return positionMonde.subtract(positionCamera);
     }
 
-    public void update (double deltaTemps) {
+    public void update () {
 
         if (Partie.gontrand.getPosition().getX() - positionCamera.getX() > limiteMax) {
             positionCamera = new Point2D(Partie.gontrand.getPosition().getX() - limiteMax, positionCamera.getY());
