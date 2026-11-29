@@ -12,6 +12,11 @@ public class Gontrand extends ObjetDuJeu {
     private double tempsInvincible;
     private double tempsDepuisCollision;
 
+    // cela permet d'éviter de recharger les images à chaque fois, pratique pour la mémoire
+    private Image gontrandImmobile = new Image("gontrand.png");
+    private Image gontrandAvance = new Image("gontrand-avant.png");
+    private Image gontrandBlesse = new Image("gontrand-outch.png");
+
     public Gontrand(Point2D position, Point2D velocite, Point2D acceleration, Point2D taille) {
         this.position = position;
         this.velocite = velocite;
@@ -63,7 +68,7 @@ public class Gontrand extends ObjetDuJeu {
             tempsInvincible -= deltaTemps;
 
             if ((tempsDepuisCollision % 0.5) < 0.25) {
-                image = new Image("gontrand-outch.png");
+                image = gontrandBlesse;
             } else {
                 image = null;
             }
@@ -73,9 +78,9 @@ public class Gontrand extends ObjetDuJeu {
         } else {
 
             if (!estDroite) {
-                image = new Image("gontrand.png");
+                image = gontrandImmobile;
             } else {
-                image = new Image("gontrand-avant.png");
+                image = gontrandAvance;
             }
         }
 
@@ -133,12 +138,12 @@ public class Gontrand extends ObjetDuJeu {
     public void perdreVie() {
        vie--;
 
-       image = new  Image("gontrand-outch.png");
+       image = gontrandBlesse;
        tempsInvincible = 2;
     }
 
     public void perdreDeuxVies() {
-        vie = vie-2;
+        vie -= 2;
 
         image = new  Image("gontrand-outch.png");
         tempsInvincible = 2;

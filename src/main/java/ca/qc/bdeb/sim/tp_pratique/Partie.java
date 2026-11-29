@@ -18,7 +18,7 @@ public class Partie {
     private boolean dEtaitEnfonce;
     private boolean tEtaitEnfonce;
     private boolean fEtaitEnfonce;
-    private boolean champElectriqueEstActive;
+    private boolean champElectriqueEstActif;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
 
@@ -51,7 +51,7 @@ public class Partie {
         dEtaitEnfonce = false;
         tEtaitEnfonce = false;
         fEtaitEnfonce = false;
-        champElectriqueEstActive = false;
+        champElectriqueEstActif = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
         tempsDepuisDernierTir = 0.25;
@@ -115,7 +115,7 @@ public class Partie {
             dessinerDebogageDeToucheD(context);
         }
 
-        if (champElectriqueEstActive) {
+        if (champElectriqueEstActif) {
             afficherDebugChampElectrique(context);
         }
         fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
@@ -232,7 +232,7 @@ public class Partie {
         modeDebogage();
 
         if (Input.isKeyPressed(KeyCode.F) && !fEtaitEnfonce) {
-            champElectriqueEstActive = !champElectriqueEstActive;
+            champElectriqueEstActif = !champElectriqueEstActif;
         }
         fEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
@@ -304,12 +304,6 @@ public class Partie {
 
     }
 
-
-
-
-
-
-
     private void rebondiSiClampY(ObjetDuJeu objetDuJeu) {
         boolean estClampY = Math.clamp(objetDuJeu.position.getY(), 0, MainJavaFX.h - objetDuJeu.getTaille().getY()) != objetDuJeu.position.getY();
         if (estClampY){
@@ -365,7 +359,6 @@ public class Partie {
 
     }
 
-
     private void nouveauNiveau() {
         gontrand.position = new Point2D(0, 200);
         camera = new Camera();
@@ -418,14 +411,12 @@ public class Partie {
         return jeuEstEnPause;
     }
 
-
     public boolean verifierEtatDePartie() {
         if (gontrand.getVie() == 0) {
             jeuEstTermine = true;
         }
         return jeuEstTermine;
     }
-
 
     private void dessinerFondEcran(GraphicsContext context, ArrayList<Algue> algues) {
 

@@ -6,8 +6,8 @@ import javafx.scene.image.Image;
 
 public class Manna extends ObjetDuJeu {
 
-    double largeurDuNiveau = MainJavaFX.w * 8;
-    double yInitial;
+    private double largeurDuNiveau = MainJavaFX.w * 8;
+    private double yInitial;
 
 
     public Manna() {

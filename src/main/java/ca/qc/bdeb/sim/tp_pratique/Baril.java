@@ -9,7 +9,7 @@ import java.util.Random;
 public class Baril extends ObjetDuJeu {
 
     Random rand = new Random();
-    double largeurNiveau = MainJavaFX.w * 8;
+    private double largeurNiveau = MainJavaFX.w * 8;
 
     public Baril() {
         image = new Image("baril.png");
