@@ -22,7 +22,7 @@ public class Partie {
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
 
-    // Gontrand est static, car on a besoin d'y accéder dans la classe caméra notamment
+    // cette déclaration de Gontrand permet d'y accéder dans la classe Camera, SANS créer objet Gontrand
     public static Gontrand gontrand;
 
     private ArrayList<PoissonEnnemi> poissonsEnnemi;
@@ -37,7 +37,7 @@ public class Partie {
     private static double tempsDepuisDebutNiveau;
     private static double tempsDepuisMortGontrand;
     private double tempsDepuisDernierGroupeDePoissons;
-    private double tempsDepuisDernierTir;  // different de creation du projectile
+    private double tempsDepuisDernierTir;
     private static Color couleurFond;
     private ArrayList<Algue> algues;
     Random random = new Random();
@@ -72,7 +72,7 @@ public class Partie {
         // ESSENTIEL: vu que c'est un canva, on dessine dans le bon ordre, pas par hasard
 
 
-        // on rajoute la condition pour la pause pour ne pas avoir un double affichage de texte
+        // On rajoute la condition pour la pause pour ne pas avoir un double affichage de texte
 
         if (!jeuEstEnPause && tempsDepuisDebutNiveau < 4) {
             context.setFont(Font.font("Purisa", 50));
@@ -80,6 +80,7 @@ public class Partie {
             context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2.0 - 100, (MainJavaFX.h) / 2.0);
         }
 
+        // Ajout d'un bonus d'une image de Gontrand avec la bouche ouverte
         if (tempsDepuisDernierTir < 0.25) {
             gontrand.image = new Image("gontrand-boucheOuverte.png");
         }
@@ -92,7 +93,9 @@ public class Partie {
             projectile.draw(context, camera);
         }
 
+        // Dessine Gontrand après les autres objets afin qu'il apparaisse par-dessus eux.
         gontrand.draw(context, camera);
+        gontrand.drawBarreDeVie(context);
 
         if (jeuEstTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
@@ -112,6 +115,7 @@ public class Partie {
         }
 
         if (estEnModeDebogage) {
+            // On applique le principe de méthode dans une autre pour aérer le code et pas nuire à la compréhension
             dessinerDebogageDeToucheD(context);
         }
 
@@ -120,7 +124,7 @@ public class Partie {
         }
         toucheFEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
-        Gontrand.drawBarreDeVie(context);
+
 
     }
 
@@ -132,7 +136,7 @@ public class Partie {
         }
 
         if (jeuEstEnPause) {
-            return;   // ca arrete pas le temps, c ca la confusion A VOIR
+            return;
         }
 
         switch (numeroProjectileDeGontrand) {
@@ -150,7 +154,7 @@ public class Partie {
 
 
         tempsDepuisDebutNiveau += deltaTemps;
-        tempsDepuisDernierTir += deltaTemps;  // juste quand on appuie sur ESPACE
+        tempsDepuisDernierTir += deltaTemps;
 
         gontrand.update(deltaTemps);
         camera.update();
@@ -159,6 +163,8 @@ public class Partie {
 
 
         if (barilEstUtilise) {
+
+            // empêche le baril d'être réutilisé dans le même niveau
             baril.barilUtilise();
         } else {
             collisionGontrandAvecBaril();
@@ -170,7 +176,6 @@ public class Partie {
             collisionGontrandEtManna();
         }
 
-        // À voir si on met ça dans Gontrand ou ici
         arreteSiClampXY(gontrand);
         clampXY(gontrand);
 
@@ -225,10 +230,11 @@ public class Partie {
         manna.update(deltaTemps);
 
         collisionGontrandAvecPoisson();
+
         collisionProjectileAvecPoisson();
 
-
         verifierEtatDePartie();
+
         modeDebogage();
 
         if (Input.isKeyPressed(KeyCode.F) && !toucheFEtaitEnfonce) {
@@ -258,6 +264,7 @@ public class Partie {
         for (PoissonEnnemi poisson : poissonsEnnemi) {
             if (gontrand.verifierCollision(poisson) && !gontrand.estInvincible()) {
 
+                // Avec le concept de l'héritage, PoissonOr est un PoissonEnnemi, permet utilisation du instanceof
                 if (poisson instanceof PoissonOr) {
                     gontrand.perdreDeuxVies();
 
@@ -291,8 +298,9 @@ public class Partie {
             do {
                 numeroProjectileDeGontrand = random.nextInt(3);
 
+            // généré un random projectiles parmi les projectiles que Gontrand n'a pas présentement
             } while (numeroProjectileDeGontrand == ancienProjectile);
-            // generate un random projectiles parmi les projectiles que Gontrand n'a pas
+
         }
     }
 

@@ -34,7 +34,6 @@ public class MainJavaFX extends Application {
 
     public void gererTouche (Partie partie) {
 
-
         boolean estEscapeAppuye = Input.isKeyPressed(KeyCode.ESCAPE);
         boolean estPAppuye = Input.isKeyPressed(KeyCode.P);
 
@@ -75,6 +74,8 @@ public class MainJavaFX extends Application {
         HBox optionsAccueil = new HBox();
         optionsAccueil.setSpacing(10);
         optionsAccueil.setAlignment(Pos.CENTER);
+
+        //Événements avec maximum trois lignes de code
 
         var btnJouer = new Button("Jouer!");
         btnJouer.setOnMouseClicked(e -> {
@@ -177,7 +178,7 @@ public class MainJavaFX extends Application {
 
 
         scene.setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.ESCAPE) {  // faudrait changer pour que ca soit en fonction de INPUT
+            if (e.getCode() == KeyCode.ESCAPE) {  // différent de la classe Input, pour éviter conflit avec autre événement
                 stage.setScene(sceneAccueil());
             }
         });
@@ -221,6 +222,9 @@ public class MainJavaFX extends Application {
                 double deltaTemps = (temps - dernierTemps) * 1e-9;
 
                 context.fillRect(0, 0, w, h);
+
+                // principe du if sans else pour permettre d'exécuter la méthode draw constamment
+
 
                 if (!partie.verifierJeuEstEnPause()) {
 
@@ -270,6 +274,7 @@ public class MainJavaFX extends Application {
         }
     }
 
+    // Puisque qu'elles sont (static), pas besoin de créer objet MainJavaFX pour y accéder
     public static final int h = 520;
     public static final int w = 900;
 
