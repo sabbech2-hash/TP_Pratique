@@ -24,25 +24,20 @@ import javafx.stage.Stage;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 import javax.sound.sampled.Clip;
+import java.util.Objects;
 import java.util.Random;
 
 public class MainJavaFX extends Application {
 
     private Stage stage;
     Random random = new Random();
-    private Clip musique;
 
-    public void gererTouche (Partie partie) {
+    public void gererTouche() {
 
         boolean estEscapeAppuye = Input.isKeyPressed(KeyCode.ESCAPE);
-        boolean estPAppuye = Input.isKeyPressed(KeyCode.P);
 
         if (estEscapeAppuye) {
             Platform.exit();
-        }
-
-        if (estPAppuye) {
-            partie.changerEtatPause();
         }
     }
 
@@ -78,14 +73,10 @@ public class MainJavaFX extends Application {
         //Événements avec maximum trois lignes de code
 
         var btnJouer = new Button("Jouer!");
-        btnJouer.setOnMouseClicked(e -> {
-            stage.setScene(sceneJeu());
-        });
+        btnJouer.setOnMouseClicked(_ -> stage.setScene(sceneJeu()));
 
         var btnInfo = new Button("Infos");
-        btnInfo.setOnAction(e -> {
-            stage.setScene(sceneInfo());
-        });
+        btnInfo.setOnAction(_ -> stage.setScene(sceneInfo()));
 
         optionsAccueil.getChildren().addAll(btnJouer, btnInfo);
 
@@ -155,9 +146,7 @@ public class MainJavaFX extends Application {
 
         var btnRetour = new Button("Retour");
 
-        btnRetour.setOnAction(e -> {
-            stage.setScene(sceneAccueil());
-        });
+        btnRetour.setOnAction(_ -> stage.setScene(sceneAccueil()));
 
         HBox parPlusNom = new HBox();
         parPlusNom.setAlignment(Pos.CENTER);
@@ -204,14 +193,12 @@ public class MainJavaFX extends Application {
         root.getChildren().add(canvas);
 
         scene.setOnKeyPressed(e -> {
-                Input.setKeyPressed(e.getCode(), true);
-                gererTouche(partie);
-            }
+                    Input.setKeyPressed(e.getCode(), true);
+                    gererTouche();
+                }
         );
 
-        scene.setOnKeyReleased(e -> {
-            Input.setKeyPressed(e.getCode(), false);
-        });
+        scene.setOnKeyReleased(e -> Input.setKeyPressed(e.getCode(), false));
 
 
         AnimationTimer timer = new AnimationTimer() {
@@ -223,27 +210,21 @@ public class MainJavaFX extends Application {
 
                 context.fillRect(0, 0, w, h);
 
+                partie.update(deltaTemps);
+
                 // principe du if sans else pour permettre d'exécuter la méthode draw constamment
+                if (partie.verifierEtatDePartie()) {
 
-
-                if (!partie.verifierJeuEstEnPause()) {
-
-                    partie.update(deltaTemps);
-
-                    if (partie.verifierEtatDePartie()) {
-
-                        if (Partie.getTempsDepuisMortGontrand() > 3) {
-                            stop();
-                            stage.setScene(sceneAccueil());
-
-                        }
-                    }
+                    if (Partie.getTempsDepuisMortGontrand() > 3) {
+                        stop();
+                        stage.setScene(sceneAccueil());
 
                     }
+                }
 
-                    partie.draw(context);
+                partie.draw(context);
 
-                    dernierTemps = temps;
+                dernierTemps = temps;
 
             }
         };
@@ -259,10 +240,10 @@ public class MainJavaFX extends Application {
 
                 AudioInputStream audio =
                         AudioSystem.getAudioInputStream(
-                                getClass().getResource("/musique.wav")
+                                Objects.requireNonNull(getClass().getResource("/musique.wav"))
                         );
 
-                musique = AudioSystem.getClip();
+                Clip musique = AudioSystem.getClip();
 
                 musique.open(audio);
 

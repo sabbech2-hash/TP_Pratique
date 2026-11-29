@@ -18,15 +18,16 @@ public class Partie {
     private boolean toucheDEtaitEnfonce;
     private boolean toucheTEtaitEnfonce;
     private boolean toucheFEtaitEnfonce;
+    private boolean touchePEtaitEnfonce;
     private boolean champElectriqueEstActif;
     private boolean barilEstUtilise;
     private boolean mannaEstUtilise;
 
     // cette déclaration de Gontrand permet d'y accéder dans la classe Camera, SANS créer objet Gontrand
     public static Gontrand gontrand;
+    public static Image imageQuandGontrandTire = new Image("gontrand-boucheOuverte.png");
 
     private ArrayList<PoissonEnnemi> poissonsEnnemi;
-    private PoissonOr poissonOr;
     private ArrayList<Projectile> projectiles;
     private Manna manna;
     private static Image imageProjectileActuel;
@@ -51,6 +52,7 @@ public class Partie {
         toucheDEtaitEnfonce = false;
         toucheTEtaitEnfonce = false;
         toucheFEtaitEnfonce = false;
+        touchePEtaitEnfonce = false;
         champElectriqueEstActif = false;
         barilEstUtilise = false;
         mannaEstUtilise = false;
@@ -82,7 +84,7 @@ public class Partie {
 
         // Ajout d'un bonus d'une image de Gontrand avec la bouche ouverte
         if (tempsDepuisDernierTir < 0.25) {
-            gontrand.image = new Image("gontrand-boucheOuverte.png");
+            gontrand.image = imageQuandGontrandTire;
         }
 
         for (PoissonEnnemi poissonEnnemi : poissonsEnnemi) {
@@ -95,7 +97,7 @@ public class Partie {
 
         // Dessine Gontrand après les autres objets afin qu'il apparaisse par-dessus eux.
         gontrand.draw(context, camera);
-        gontrand.drawBarreDeVie(context);
+        Gontrand.drawBarreDeVie(context);
 
         if (jeuEstTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
@@ -105,13 +107,7 @@ public class Partie {
         }
 
         if (jeuEstEnPause) {
-
-            context.setFill(Color.rgb(0,0,0,0.4));
-            context.fillRect(0,0, MainJavaFX.w , MainJavaFX.h);
-
-            context.setFill(Color.BLACK);
-            context.setFont(Font.font("BOLD", 50));
-            context.fillText("PAUSE", MainJavaFX.w / 2.0 - 65, (MainJavaFX.h) / 2.0);
+            dessinerModePause(context);
         }
 
         if (estEnModeDebogage) {
@@ -122,10 +118,18 @@ public class Partie {
         if (champElectriqueEstActif) {
             afficherDebugChampElectrique(context);
         }
-        toucheFEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
 
 
+    }
+
+    private static void dessinerModePause(GraphicsContext context) {
+        context.setFill(Color.rgb(0,0,0,0.4));
+        context.fillRect(0,0, MainJavaFX.w , MainJavaFX.h);
+
+        context.setFill(Color.BLACK);
+        context.setFont(Font.font("BOLD", 50));
+        context.fillText("PAUSE", MainJavaFX.w / 2.0 - 65, (MainJavaFX.h) / 2.0);
     }
 
     public void update(double deltaTemps) {
@@ -134,6 +138,11 @@ public class Partie {
         if (jeuEstTermine) {
             tempsDepuisMortGontrand += deltaTemps;
         }
+
+        if (Input.isKeyPressed(KeyCode.P) && !touchePEtaitEnfonce) {
+            jeuEstEnPause = !jeuEstEnPause;
+        }
+        touchePEtaitEnfonce = Input.isKeyPressed(KeyCode.P);
 
         if (jeuEstEnPause) {
             return;
@@ -179,13 +188,8 @@ public class Partie {
         arreteSiClampXY(gontrand);
         clampXY(gontrand);
 
-        boolean creerPoisson = creerGroupeDePoissons(deltaTemps);
-        if (creerPoisson) {
-            int nombreDePoissons = random.nextInt(1, 5);
-            for (int i = 0; i < nombreDePoissons; i++) {
-                poissonsEnnemi.add(new PoissonEnnemi(numeroDeNiveau, camera));   // on ajoute des poissons avec l initialisation
-            }
-        }
+        creerGroupePoissons(deltaTemps);
+
         for (PoissonEnnemi poissonEnnemi : poissonsEnnemi) {
             poissonEnnemi.update(deltaTemps);
         }
@@ -198,34 +202,9 @@ public class Partie {
             mannaEstUtilise = false;
         }
 
-        if (Input.isKeyPressed(KeyCode.SPACE) && tempsDepuisDernierTir >= 0.5) {
+        gererTir();
 
-            tempsDepuisDernierTir = 0;
-
-            if (numeroProjectileDeGontrand == 0) {
-                projectiles.add(new EtoileDeMer(gontrand.getCentre()));
-            } else if (numeroProjectileDeGontrand == 1) {
-                int i = 0;
-                while (i < 3) {
-                    i++;
-                    projectiles.add(new Hippocampe(gontrand.getCentre()));
-                }
-            } else if (numeroProjectileDeGontrand == 2) {
-                projectiles.add(new BoiteSardine(gontrand.getCentre()));
-            }
-        }
-
-
-        for (Projectile projectile : projectiles) {
-            if (projectile instanceof EtoileDeMer || projectile instanceof Hippocampe) {
-                projectile.update(deltaTemps);
-            } else if (projectile instanceof BoiteSardine) {
-                projectile.acceleration = calculerForceElectrique(poissonsEnnemi, projectile.getPosition());
-                projectile.update(deltaTemps);
-                rebondiSiClampY(projectile);
-                clampY(projectile);
-            }
-        }
+        creerProjectiles(deltaTemps);
 
         manna.update(deltaTemps);
 
@@ -242,6 +221,48 @@ public class Partie {
         }
         toucheFEtaitEnfonce = Input.isKeyPressed(KeyCode.F);
 
+    }
+
+    private void creerGroupePoissons(double deltaTemps) {
+        boolean creerPoisson = creerGroupeDePoissons(deltaTemps);
+        if (creerPoisson) {
+            int nombreDePoissons = random.nextInt(1, 5);
+            for (int i = 0; i < nombreDePoissons; i++) {
+                poissonsEnnemi.add(new PoissonEnnemi(numeroDeNiveau, camera));   // on ajoute des poissons avec l initialisation
+            }
+        }
+    }
+
+    private void creerProjectiles(double deltaTemps) {
+        for (Projectile projectile : projectiles) {
+            if (projectile instanceof EtoileDeMer || projectile instanceof Hippocampe) {
+                projectile.update(deltaTemps);
+            } else if (projectile instanceof BoiteSardine) {
+                projectile.acceleration = calculerForceElectrique(poissonsEnnemi, projectile.getPosition());
+                projectile.update(deltaTemps);
+                rebondiSiClampY(projectile);
+                clampY(projectile);
+            }
+        }
+    }
+
+    private void gererTir() {
+        if (Input.isKeyPressed(KeyCode.SPACE) && tempsDepuisDernierTir >= 0.5) {
+
+            tempsDepuisDernierTir = 0;
+
+            if (numeroProjectileDeGontrand == 0) {
+                projectiles.add(new EtoileDeMer(gontrand.getCentre()));
+            } else if (numeroProjectileDeGontrand == 1) {
+                int i = 0;
+                while (i < 3) {
+                    i++;
+                    projectiles.add(new Hippocampe(gontrand.getCentre()));
+                }
+            } else if (numeroProjectileDeGontrand == 2) {
+                projectiles.add(new BoiteSardine(gontrand.getCentre()));
+            }
+        }
     }
 
     public boolean creerGroupeDePoissons(double deltaTemps) {
@@ -376,7 +397,7 @@ public class Partie {
         algues = positionAlgues();
         couleurFond = Color.hsb(random.nextInt(190, 270), 0.84, 1.00);
         poissonsEnnemi = new ArrayList<>(numeroDeNiveau);
-        poissonOr = new PoissonOr();
+        PoissonOr poissonOr = new PoissonOr();
         poissonsEnnemi.add(poissonOr);
         projectiles = new ArrayList<>();
         manna = new Manna();
@@ -408,15 +429,6 @@ public class Partie {
         }
         return algues;
 
-    }
-
-    public void changerEtatPause() {
-        jeuEstEnPause = !jeuEstEnPause;
-        
-    }
-
-    public boolean verifierJeuEstEnPause() {
-        return jeuEstEnPause;
     }
 
     public boolean verifierEtatDePartie() {

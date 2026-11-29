@@ -9,12 +9,12 @@ import java.util.Random;
 public class Baril extends ObjetDuJeu {
 
     Random rand = new Random();
-    private double largeurNiveau = MainJavaFX.w * 8;
 
     public Baril() {
         image = new Image("baril.png");
         taille = new Point2D(70, 83);
-        position = new Point2D(rand.nextDouble(0.20 * largeurNiveau, 0.8 *largeurNiveau), 100);
+        double largeurNiveau = MainJavaFX.w * 8;
+        position = new Point2D(rand.nextDouble(0.20 * largeurNiveau, 0.8 * largeurNiveau), 100);
         velocite = new Point2D(0,0); // banale en premiere vue, mais sinon ça fait une exception
         acceleration = new Point2D(0,0);
     }
