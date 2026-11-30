@@ -9,7 +9,7 @@ import java.util.Random;
 public class PoissonEnnemi extends ObjetDuJeu {
 
     Random random = new Random();
-    private Image [] imagesPoissons = {
+    private final Image [] imagesPoissons = {
             new Image("poisson1.png"),
             new Image("poisson2.png"),
             new Image("poisson3.png"),

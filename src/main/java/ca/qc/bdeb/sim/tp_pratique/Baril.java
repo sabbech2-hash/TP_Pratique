@@ -23,16 +23,9 @@ public class Baril extends ObjetDuJeu {
     public void update(double deltaTemps) {
         super.update(deltaTemps);
 
-        // peut stocker gros calcul dans variable positionY...
         position = new Point2D(position.getX(), (MainJavaFX.h - taille.getY())/2* Math.sin((2*Math.PI*Partie.getTempsDepuisDebutNiveau())/3) + (MainJavaFX.h - taille.getY())/2);
-
     }
-
-    @Override
-    protected void updatePhysique(double deltaTemps) {
-        super.updatePhysique(deltaTemps);
-    }
-
+    
     @Override
     public void draw(GraphicsContext context, Camera camera) {
         super.draw(context, camera);

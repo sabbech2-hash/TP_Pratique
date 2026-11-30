@@ -76,7 +76,7 @@ public class Partie {
 
         // On rajoute la condition pour la pause pour ne pas avoir un double affichage de texte
 
-        if (!jeuEstEnPause && tempsDepuisDebutNiveau < 4) {
+        if (!jeuEstEnPause && tempsDepuisDebutNiveau <= 4) {
             context.setFont(Font.font("Purisa", 50));
             context.setFill(Color.WHITE);
             context.fillText("NIVEAU " + numeroDeNiveau, (MainJavaFX.w) / 2.0 - 100, (MainJavaFX.h) / 2.0);
@@ -99,6 +99,7 @@ public class Partie {
             projectile.draw(context, camera);
         }
 
+        // La dernière condition est essentielle pour éviter que le texte se superpose
         if (jeuEstTermine && tempsDepuisMortGontrand < 3 && !jeuEstEnPause) {
 
             context.setFont(Font.font("BOLD", 50));
@@ -228,7 +229,7 @@ public class Partie {
         if (creerPoisson) {
             int nombreDePoissons = random.nextInt(1, 5);
             for (int i = 0; i < nombreDePoissons; i++) {
-                poissonsEnnemi.add(new PoissonEnnemi(numeroDeNiveau, camera));   // on ajoute des poissons avec l initialisation
+                poissonsEnnemi.add(new PoissonEnnemi(numeroDeNiveau, camera));
             }
         }
     }
@@ -302,7 +303,9 @@ public class Partie {
             PoissonEnnemi poisson = poissonsEnnemi.get(i);
             for (Projectile projectile : projectiles) {
                 if (projectile.verifierCollision(poisson)) {
-                    poissonsEnnemi.remove(poisson);  // vu qu'on le remove, il ne fait plus partie du ArrayList qu'on draw constamment = disparait
+
+                    // vu qu'on le remove, il ne fait plus partie du ArrayList qu'on draw constamment = disparait
+                    poissonsEnnemi.remove(poisson);
                 }
             }
         }

@@ -4,8 +4,6 @@ import javafx.geometry.Point2D;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 
-import java.awt.*;
-
 public class Camera {
     private Point2D positionCamera;
     private final double limiteMax;
@@ -14,7 +12,7 @@ public class Camera {
 
     public Camera(){
         positionCamera = new Point2D(0,0);
-        limiteMax = (double) MainJavaFX.w / 5;
+        limiteMax =  MainJavaFX.w / 5.0;
         limiteMin = 0.0;
         largeurNiveau = MainJavaFX.w * 8;
     }

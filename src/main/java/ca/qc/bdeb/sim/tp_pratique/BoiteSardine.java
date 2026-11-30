@@ -20,6 +20,8 @@ public class BoiteSardine extends Projectile {
 
         velocite = velocite.add(acceleration.multiply(deltaTemps));
         if (velocite.magnitude() > 400)
+
+            // permet de garder sa direction grâce à la méthode normalize
             velocite = velocite.normalize().multiply((400));
 
         position = position.add(velocite.multiply(deltaTemps));

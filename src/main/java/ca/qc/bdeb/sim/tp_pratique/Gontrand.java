@@ -47,8 +47,10 @@ public class Gontrand extends ObjetDuJeu {
             acceleration = new Point2D(-400, acceleration.getY());
         } else if (estStableEnX && velocite.getX() < -1) {
             acceleration = new Point2D(400, acceleration.getY());
+
+            // permet à Gontrand d'arrêter le déplacement infinitésimale
         } else if (estStableEnX) {
-            acceleration = new Point2D(0, acceleration.getY());  // permet à Gontrand d'arrêter le déplacement infinitésimale
+            acceleration = new Point2D(0, acceleration.getY());
             velocite = new Point2D(0, velocite.getY());
         }
 

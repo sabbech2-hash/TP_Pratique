@@ -1,7 +1,6 @@
 package ca.qc.bdeb.sim.tp_pratique;
 
 import javafx.geometry.Point2D;
-import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.image.Image;
 
 import java.util.Random;
@@ -9,21 +8,22 @@ import java.util.Random;
 public class Hippocampe extends Projectile {
 
     Random rand = new Random();
-    boolean estPositif = rand.nextBoolean();  // jsp si on peux mettre en variable de classe
-
-    double amplitudeSinus = rand.nextDouble(30, 60);
-    double tempsOscillation = rand.nextDouble(1, 3);
+    private final boolean estPositif = rand.nextBoolean();
+    private double amplitudeSinus = rand.nextDouble(30, 60);
+    private final double tempsOscillation = rand.nextDouble(1, 3);
 
     private final Point2D centreGontrand1;
 
     private double tempsDepuisCreationProjectile = 0;
 
     public Hippocampe(Point2D centreGontrand) {
+
+        // car on ne peut pas recupérer directement sans instancier, mais on veut éviter l'instanciation d'un attribut de plus
         centreGontrand1 = centreGontrand;
         image = new Image("hippocampe.png");
         taille = new Point2D(20, 36);
         velocite = new Point2D(500, 0);
-        position = new Point2D(centreGontrand.getX() + taille.getX() / 2, centreGontrand.getY() - taille.getY() / 2);
+        position = new Point2D(centreGontrand.getX() + taille.getX() / 2, centreGontrand.getY() - centreGontrand1.getY());
 
         if (!estPositif) {
             amplitudeSinus = -amplitudeSinus;
@@ -40,7 +40,6 @@ public class Hippocampe extends Projectile {
 
         super.update(deltaTemps);
 
-        // peut stocker gros calcul dans variable positionY
         position = new Point2D(position.getX(), amplitudeSinus * Math.sin((2 * Math.PI * tempsDepuisCreationProjectile) / (tempsOscillation)) + centreGontrand1.getY());
     }
 
